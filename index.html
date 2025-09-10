@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS 9 Quest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4a5568;
+            --secondary-color: #2d3748;
+            --accent-color: #63b3ed;
+            --text-color: #e2e8f0;
+            --correct-color: #48bb78;
+            --incorrect-color: #f56565;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--secondary-color);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .start-screen, .question-screen, .results-screen {
+            display: none;
+        }
+
+        .start-screen {
+            display: block;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .option-btn {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border: 2px solid var(--primary-color);
+            padding: 1rem;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background-color: #64748b;
+            border-color: #64748b;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            border-color: var(--correct-color);
+            color: white;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-color);
+            border-color: var(--incorrect-color);
+            color: white;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .feedback-message {
+            margin-top: 1rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            min-height: 1.5rem;
+        }
+
+        .score-container {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 2rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #4a5568;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+            .btn {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="start-screen" id="start-screen">
+            <h1>CS 9 Quest</h1>
+            <p class="subtitle">Welcome back! Are you ready to dive into the world of computer science? Let's start the year with a quest to test your tech knowledge. Good luck!</p>
+            <button class="btn" onclick="startGame()">Begin Quest</button>
+        </div>
+
+        <div class="question-screen" id="question-screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <p id="question-text" style="font-size: 1.25rem; font-weight: 700; min-height: 4rem;"></p>
+            <div class="options-container" id="options-container"></div>
+            <div class="feedback-message" id="feedback"></div>
+        </div>
+
+        <div class="results-screen" id="results-screen">
+            <h1>Quest Complete!</h1>
+            <p id="final-score" class="score-container"></p>
+            <p id="results-message" class="subtitle"></p>
+            <button class="btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Which of these is a popular type of AI that can create new art or stories?",
+                options: ["Predictive AI", "Generative AI", "Analytical AI", "Statistical AI"],
+                answer: "Generative AI"
+            },
+            {
+                question: "To make an object in your game spin, which kind of transformation would you use?",
+                options: ["Scaling", "Translating", "Rotating", "Filtering"],
+                answer: "Rotating"
+            },
+            {
+                question: "Which term describes the practice of getting a good output from an AI by using clear and detailed instructions?",
+                options: ["Prompt writing", "Code debugging", "Data mining", "Spreadsheet management"],
+                answer: "Prompt writing"
+            },
+            {
+                question: "What is the name of the language used to talk to databases?",
+                options: ["CSS", "HTML", "SQL", "JavaScript"],
+                answer: "SQL"
+            },
+            {
+                question: "Which spreadsheet skill helps you see your row and column titles even when you scroll way down?",
+                options: ["Sorting", "Applying formulas", "Freezing panes", "Filtering"],
+                answer: "Freezing panes"
+            },
+            {
+                question: "When you list all the sources you used for a research paper, what is that called?",
+                options: ["Works Cited", "Excel sheet", "Code comments", "SQL query"],
+                answer: "Works Cited"
+            },
+            {
+                question: "What is the recommended WPM (Words Per Minute) goal for touch typing?",
+                options: ["The same as your age", "45 WPM", "As fast as a professional gamer", "100 WPM"],
+                answer: "45 WPM"
+            },
+            {
+                question: "Which of these is NOT a common transformation in computer graphics?",
+                options: ["Scaling", "Sorting", "Rotating", "Translating"],
+                answer: "Sorting"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback');
+        const finalScore = document.getElementById('final-score');
+        const resultsMessage = document.getElementById('results-message');
+        const progressBar = document.getElementById('progress');
+
+        function startGame() {
+            startScreen.style.display = 'none';
+            questionScreen.style.display = 'block';
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            feedbackMessage.textContent = '';
+            if (currentQuestionIndex < questions.length) {
+                const question = questions[currentQuestionIndex];
+                questionText.textContent = question.question;
+                optionsContainer.innerHTML = '';
+                question.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.classList.add('option-btn');
+                    button.textContent = option;
+                    button.onclick = () => checkAnswer(option);
+                    optionsContainer.appendChild(button);
+                });
+                updateProgressBar();
+            } else {
+                showResults();
+            }
+        }
+
+        function checkAnswer(selectedOption) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === currentQuestion.answer) {
+                    button.classList.add('correct');
+                } else if (button.textContent === selectedOption) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackMessage.textContent = "Correct! Great job!";
+            } else {
+                feedbackMessage.textContent = "Oops! Not quite. The correct answer is highlighted.";
+            }
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 1500);
+        }
+        
+        function updateProgressBar() {
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function showResults() {
+            questionScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            finalScore.textContent = `Your Score: ${score} / ${questions.length}`;
+
+            if (score === questions.length) {
+                resultsMessage.textContent = "Quest Master! Perfect score! You're ready to tackle the challenges of CS 9!";
+            } else if (score >= questions.length / 2) {
+                resultsMessage.textContent = "Quest Complete! You've got a great start. We'll be leveling up your skills all year long.";
+            } else {
+                resultsMessage.textContent = "Quest Complete! Don't worry, every journey starts with a single step. We'll learn these topics and more together.";
+            }
+        }
+
+        function restartGame() {
+            resultsScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
